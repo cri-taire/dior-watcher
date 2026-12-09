@@ -10,7 +10,11 @@ YEAR, MONTH = 2026, 12          # décembre 2026
 DAYS = [20, 21, 23, 30]         # le 22 est fermé au public
 MOIS = "décembre"
 
-NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "")
+_raw_topic = os.environ.get("NTFY_TOPIC", "").strip()
+for _prefix in ("https://ntfy.sh/", "http://ntfy.sh/", "ntfy.sh/"):
+    if _raw_topic.startswith(_prefix):
+        _raw_topic = _raw_topic[len(_prefix):]
+NTFY_TOPIC = _raw_topic.strip("/ ")
 DISCORD_WEBHOOK = os.environ.get("DISCORD_WEBHOOK", "")
 DEBUG = os.environ.get("DEBUG") == "1"
 
@@ -20,6 +24,7 @@ def notify(title: str, message: str):
     if not NTFY_TOPIC and not DISCORD_WEBHOOK:
         print("ATTENTION : le secret NTFY_TOPIC est vide ou absent, rien n'est envoyé !")
     if NTFY_TOPIC:
+        print(f"Longueur du nom de sujet utilisé : {len(NTFY_TOPIC)} caractères")
         r = requests.post(
             "https://ntfy.sh/",
             json={"topic": NTFY_TOPIC, "title": title, "message": message,
