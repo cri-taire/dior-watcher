@@ -73,13 +73,16 @@ def save_debug(page, name="debug"):
 
 
 def main():
+    if os.environ.get("TEST_NOTIF") == "1":
+        notify("✅ Test Galerie Dior", "Si tu lis ça, les notifications fonctionnent.")
+        return
     found = {}
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_context(locale="fr-FR", timezone_id="Europe/Paris").new_page()
         try:
-            page.goto(URL, wait_until="networkidle", timeout=60000)
-            page.wait_for_selector(".ui-datepicker-calendar", timeout=30000)
+            page.goto(URL, wait_until="domcontentloaded", timeout=60000)
+            page.wait_for_selector(".ui-datepicker-calendar", timeout=45000)
 
             # S'assure que décembre est bien affiché
             for _ in range(3):
