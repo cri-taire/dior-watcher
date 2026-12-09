@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
+    inputs:
+      test:
+        description: "Envoyer une notification de test"
+        type: boolean
+        default: false
 
 jobs:
   check:
@@ -22,6 +27,7 @@ jobs:
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          TEST_NOTIF: ${{ inputs.test && '1' || '0' }}
           DEBUG: "1"
         run: python monitor.py
       - name: Sauvegarder les captures de debug
