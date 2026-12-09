@@ -16,19 +16,23 @@ DEBUG = os.environ.get("DEBUG") == "1"
 
 
 def notify(title: str, message: str):
+    print(f"[NOTIF] {title}\n{message}")
+    if not NTFY_TOPIC and not DISCORD_WEBHOOK:
+        print("ATTENTION : le secret NTFY_TOPIC est vide ou absent, rien n'est envoyé !")
     if NTFY_TOPIC:
-        requests.post(
-            f"https://ntfy.sh/{NTFY_TOPIC}",
-            data=message.encode("utf-8"),
-            headers={"Title": title.encode("utf-8"), "Priority": "high",
-                     "Click": URL, "Tags": "tickets"},
+        r = requests.post(
+            "https://ntfy.sh/",
+            json={"topic": NTFY_TOPIC, "title": title, "message": message,
+                  "priority": 4, "click": URL, "tags": ["tickets"]},
             timeout=15,
         )
+        print(f"ntfy -> HTTP {r.status_code} : {r.text[:200]}")
+        r.raise_for_status()
     if DISCORD_WEBHOOK:
-        requests.post(DISCORD_WEBHOOK,
-                      json={"content": f"**{title}**\n{message}\n{URL}"},
-                      timeout=15)
-    print(f"[NOTIF] {title}\n{message}")
+        r = requests.post(DISCORD_WEBHOOK,
+                          json={"content": f"**{title}**\n{message}\n{URL}"},
+                          timeout=15)
+        print(f"discord -> HTTP {r.status_code}")
 
 
 def cell_for(page, day: int):
